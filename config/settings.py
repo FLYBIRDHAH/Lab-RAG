@@ -94,6 +94,21 @@ LLM_RETRY_WAIT_SECONDS = 2      # 重试间隔(秒)
 
 MILVUS_ID_MAX_LENGTH = 128     # ID 字段最大长度
 
+# =============================================================================
+# 12. UI 启动配置
+# =============================================================================
+UI_ENGINE = os.environ.get("UI_ENGINE", "streamlit").strip().lower()
+UI_HOST = os.environ.get("UI_HOST", "0.0.0.0").strip()
+UI_DEBUG = os.environ.get("UI_DEBUG", "false").strip().lower() in {"1", "true", "yes", "on"}
+
+# 默认端口根据引擎类型给出，亦可通过环境变量覆盖
+_default_ui_port = "8501" if UI_ENGINE == "streamlit" else "8001"
+UI_PORT = int(os.environ.get("UI_PORT", _default_ui_port))
+
+# UI 侧引擎初始化开关（可按需通过环境变量覆盖）
+UI_USE_HYDE = os.environ.get("UI_USE_HYDE", "true").strip().lower() in {"1", "true", "yes", "on"}
+UI_USE_VLLM = os.environ.get("UI_USE_VLLM", "false").strip().lower() in {"1", "true", "yes", "on"}
+
 # 自动创建目录
 for path in [DATA_DIR, IMAGE_SAVE_DIR, MODELS_DIR]:
     path.mkdir(parents=True, exist_ok=True)
