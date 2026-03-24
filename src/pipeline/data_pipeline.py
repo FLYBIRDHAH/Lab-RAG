@@ -5,7 +5,7 @@ import pickle
 from langchain_core.documents import Document
 
 # 确保能跨目录导入
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 #sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

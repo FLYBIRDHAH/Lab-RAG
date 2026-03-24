@@ -11,7 +11,7 @@ from langchain_core.documents import Document
 # 确保能跨目录导入
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from config.settings import CLEAN_MAX_WORKERS, LLM_MODEL_NAME
+from config.settings import CLEAN_MAX_WORKERS, LLM_MODEL_CLEAR_NAME
 from config.prompts import Prompts
 # 导入咱们刚写好的高级单例客户端！
 from src.llm.shared_client import get_shared_client
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 class LLMCleanClient:
     def __init__(self, max_workers: int = None):
         """初始化智能清洗客户端"""
-        self.model_name = LLM_MODEL_NAME
+        self.model_name = LLM_MODEL_CLEAR_NAME
         self.max_workers = max_workers or CLEAN_MAX_WORKERS
         # 魔法：直接获取全局唯一的复用客户端！告别重复创建连接！
         self.client = get_shared_client()

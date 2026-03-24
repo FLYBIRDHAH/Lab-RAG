@@ -12,7 +12,7 @@ from pymilvus import (
 )
 
 # 👇 核心改动 1：从你新配置好的 settings.py 中导入全局变量！
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config.settings import MILVUS_DB_FILE, MILVUS_COLLECTION_NAME, MILVUS_ID_MAX_LENGTH
 

@@ -2,7 +2,7 @@
 import os
 import sys
 import logging
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 # 从你的全局配置导入各种环境的 URL 和 Key
 from config.settings import (

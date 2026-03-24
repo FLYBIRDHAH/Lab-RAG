@@ -1,11 +1,17 @@
 import pickle
+import os
+import sys
 import jieba
 import os
 from langchain_community.retrievers import BM25Retriever
+# 退三步，直达项目根目录 
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from config.settings import PKL_PATH, INDEX_PATH
 
 class AdvancedBM25:
-    def __init__(self, pkl_path="./data/processed/split_docs.pkl", index_path="./data/saved_index/bm25.pkl"):
-        self.index_path = index_path
+    def __init__(self, pkl_path=PKL_PATH, index_path=INDEX_PATH):
+        pkl_path = os.fspath(pkl_path)
+        self.index_path = os.fspath(index_path)
         
         # 如果硬盘上有缓存，直接秒加载
         if os.path.exists(self.index_path):
@@ -43,7 +49,7 @@ if __name__ == "__main__":
         bm25 = AdvancedBM25()
         
         # 模拟用户提问
-        test_query = "方向盘怎么加热？"
+        test_query = "深紫外光刻的标准流程是什么？"
         print(f"\n🔍 正在检索问题: '{test_query}'")
         
         # 执行检索

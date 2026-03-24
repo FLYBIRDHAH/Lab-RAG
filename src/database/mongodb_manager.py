@@ -5,7 +5,7 @@ import pymongo
 import logging
 
 # 👇 核心改动 1：从全局配置中心导入连接地址和库名
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config.settings import MONGO_URI, MONGO_DB_NAME
 

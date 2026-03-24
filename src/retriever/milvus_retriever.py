@@ -9,7 +9,7 @@ from pymilvus.model.hybrid import BGEM3EmbeddingFunction
 from langchain_core.documents import Document
 
 # 导入全局配置和我们的两把“仓库钥匙”
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config.settings import EMBEDDING_BGE_M3_DIR
 from src.database.mongodb_manager import TeslaMongoManager
@@ -119,7 +119,7 @@ if __name__ == "__main__":
         retriever = TeslaMilvusRetriever(top_k=3)
         
         # 你最关心的多模态问题来了！
-        test_query = "如何关闭车窗？"
+        test_query = "深紫外光刻的标准流程是什么？"
         results = retriever.search(test_query)
         
         print(f"\n✅ 检索完毕，关于问题 '{test_query}' 的 Top-{len(results)} 结果如下：\n")

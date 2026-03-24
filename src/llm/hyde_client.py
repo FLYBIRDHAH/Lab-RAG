@@ -5,7 +5,7 @@ import logging
 from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
 from openai import APIConnectionError, APITimeoutError
 
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 # 从你的全局配置导入常量
@@ -15,13 +15,6 @@ from src.llm.shared_client import get_shared_client
 from config.prompts import Prompts
 
 logger = logging.getLogger(__name__)
-
-# HyDE 专属 Prompt
-HYDE_PROMPT = """你是一位Tesla汽车专家，现在请你结合Model 3车辆和新能源电动汽车相关知识回答下列问题.
-请给出用户问题的使用方法，详细分析问题原因，返回有用的内容。
-{query}
-最终的回答请尽可能的精简, 不超过100字:
-"""
 
 class LLMHydeClient:
     def __init__(self, model_name=None):

@@ -8,7 +8,7 @@ import numpy as np  # 终极数据转换神器
 from tqdm import tqdm
 
 from pymilvus.model.hybrid import BGEM3EmbeddingFunction
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config.settings import SPLIT_DOCS_FILE, EMBEDDING_BGE_M3_DIR, EMBEDDING_BATCH_SIZE
 from src.database.mongodb_manager import TeslaMongoManager

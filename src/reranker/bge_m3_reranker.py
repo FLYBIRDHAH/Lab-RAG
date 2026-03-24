@@ -5,7 +5,7 @@ import logging
 from typing import List
 from FlagEmbedding import FlagReranker
 from langchain_core.documents import Document
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config.settings import RERANK_BGE_M3_DIR
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')

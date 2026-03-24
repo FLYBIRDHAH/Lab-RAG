@@ -6,7 +6,7 @@ import logging
 from typing import List, Dict, Any
 
 # 导入咱们辛辛苦苦打造的所有“零部件”
-# 退三步，直达项目根目录 Tesla-Review
+# 退三步，直达项目根目录
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from src.retriever.advanced_bm25 import AdvancedBM25
 from src.retriever.milvus_retriever import TeslaMilvusRetriever
@@ -20,10 +20,10 @@ logger = logging.getLogger(__name__)
 
 class RAGEngine:
     """
-    Tesla-RAG 终极检索引擎指挥官
+    终极检索引擎指挥官
     """
     def __init__(self, use_hyde: bool = True, use_vllm: bool = False):
-        logger.info("🚀 正在启动 Tesla-RAG 终极引擎...")
+        logger.info("🚀 正在启动终极引擎...")
         
         self.use_hyde = use_hyde
         
@@ -74,22 +74,39 @@ class RAGEngine:
         ranked_docs = self.reranker.rerank(query, merged_docs)
         return ranked_docs
 
+    @staticmethod
+    def _extract_cited_indices(raw_response: str, doc_count: int) -> set[int]:
+        """
+        从大模型答案中提取被引用的文档索引（0-based）。
+        支持如下格式：
+        - 【1】、【1, 2】
+        - 【[1], [2]】
+        - 【(1), (2)】
+        并兼容常见 OCR/模型输出混淆：l/I/| -> 1
+        """
+        cited_indices = set()
+
+        # 先提取每个【...】块，再在块内找数字，避免误抓正文数字
+        blocks = re.findall(r'【(.*?)】', raw_response)
+        ambiguity_map = str.maketrans({"l": "1", "I": "1", "|": "1"})
+
+        for block in blocks:
+            normalized_block = block.translate(ambiguity_map)
+            for num_str in re.findall(r'\d+', normalized_block):
+                try:
+                    idx = int(num_str) - 1
+                    if 0 <= idx < doc_count:
+                        cited_indices.add(idx)
+                except ValueError:
+                    continue
+
+        return cited_indices
+
     def _post_processing(self, raw_response: str, ranked_docs: list) -> Dict[str, Any]:
         """
         Step 4: 后处理 - 从大模型生成的答案中提取引用编号，并挂载真实的图文信息
         """
-        # 匹配大模型输出的【1】, 【1, 2】等引用格式
-        cited_indices = set()
-        matches = re.findall(r'【([\d,\s]+)】', raw_response)
-        for match in matches:
-            # 把 "1, 2" 拆开变成数字
-            for num_str in match.split(','):
-                try:
-                    idx = int(num_str.strip()) - 1 # 文档索引从0开始，引用从1开始
-                    if 0 <= idx < len(ranked_docs):
-                        cited_indices.add(idx)
-                except ValueError:
-                    continue
+        cited_indices = self._extract_cited_indices(raw_response, len(ranked_docs))
         
         # 收集被引用的页码和图片
         reference_pages = set()
@@ -140,8 +157,8 @@ if __name__ == "__main__":
         engine = RAGEngine(use_hyde=True, use_vllm=False)
         
         test_queries = [
-            "如何加热方向盘？",
-            "如果车彻底没电了，怎么从里面把车门打开？"
+            "深紫外光刻的标准流程是什么？",
+            "不小心被氢氟酸溅到时，具体该怎么处理？"
         ]
         
         for q in test_queries:
