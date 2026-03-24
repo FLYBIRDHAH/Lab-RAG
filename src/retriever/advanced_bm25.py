@@ -2,42 +2,45 @@ import pickle
 import os
 import sys
 import jieba
-import os
 from langchain_community.retrievers import BM25Retriever
+
 # 退三步，直达项目根目录 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from config.settings import PKL_PATH, INDEX_PATH
+from config.settings import INDEX_PATH
 
 class AdvancedBM25:
-    def __init__(self, pkl_path=PKL_PATH, index_path=INDEX_PATH):
-        pkl_path = os.fspath(pkl_path)
+    def __init__(self, index_path=INDEX_PATH):
         self.index_path = os.fspath(index_path)
+        self.retriever = None  # 初始为空，由 load 或 build 赋值
+
+    def load(self):
+        """展厅模式：仅负责加载已有的索引"""
+        if not os.path.exists(self.index_path):
+            raise FileNotFoundError(f"找不到 BM25 索引文件: {self.index_path}，请先运行 build_index.py")
         
-        # 如果硬盘上有缓存，直接秒加载
-        if os.path.exists(self.index_path):
-            print("⚡ 检测到本地缓存，直接加载高级 BM25 索引...")
-            with open(self.index_path, 'rb') as f:
-                self.retriever = pickle.load(f)
-            # 恢复自定义的分词函数
-            self.retriever.preprocess_func = self.jieba_tokenize
-        else:
-            # 没有缓存，老老实实加载数据建索引
-            print("⚙️ 首次运行，正在使用 Jieba 构建高级 BM25 索引...")
-            with open(pkl_path, "rb") as f:
-                docs = pickle.load(f)
-            self.retriever = BM25Retriever.from_documents(docs, preprocess_func=self.jieba_tokenize)
-            
-            # 存到硬盘，下次免检
-            os.makedirs(os.path.dirname(self.index_path), exist_ok=True)
-            with open(self.index_path, 'wb') as f:
-                pickle.dump(self.retriever, f)
-            print("💾 索引已保存到硬盘！")
+        print("⚡ 正在加载本地高级 BM25 索引...")
+        with open(self.index_path, 'rb') as f:
+            self.retriever = pickle.load(f)
+        # 恢复自定义的分词函数
+        self.retriever.preprocess_func = self.jieba_tokenize
+
+    def build_and_save(self, docs):
+        """工厂模式：仅负责构建和保存索引"""
+        print("⚙️ 正在使用 Jieba 构建高级 BM25 索引...")
+        self.retriever = BM25Retriever.from_documents(docs, preprocess_func=self.jieba_tokenize)
+        
+        os.makedirs(os.path.dirname(self.index_path), exist_ok=True)
+        with open(self.index_path, 'wb') as f:
+            pickle.dump(self.retriever, f)
+        print("💾 BM25 索引已保存到硬盘！")
 
     def jieba_tokenize(self, text: str):
-        # 接入 Jieba 词库，这里可以后续自己加停用词过滤
+        # 接入 Jieba 词库
         return [t for t in jieba.lcut(text) if len(t.strip()) > 0]
 
     def search(self, query: str, k=5):
+        if self.retriever is None:
+            raise ValueError("⚠️ BM25 索引未初始化，请先调用 load()！")
         self.retriever.k = k
         return self.retriever.invoke(query)
     # ================= 测试代码 =================

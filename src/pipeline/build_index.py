@@ -13,6 +13,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 from config.settings import SPLIT_DOCS_FILE, EMBEDDING_BGE_M3_DIR, EMBEDDING_BATCH_SIZE
 from src.database.mongodb_manager import TeslaMongoManager
 from src.database.milvus_manager import TeslaMilvusManager
+from src.retriever.advanced_bm25 import AdvancedBM25
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -35,6 +36,14 @@ def build_dual_engine_index():
         docs = pickle.load(f)
     logger.info(f"📦 成功加载 {len(docs)} 个文本碎块。")
 
+    with open(SPLIT_DOCS_FILE, "rb") as f:
+        docs = pickle.load(f)
+    logger.info(f"📦 成功加载 {len(docs)} 个文本碎块。")
+
+    # ====== 新增：构建 BM25 索引 ======
+    logger.info("🛠️ 正在独立构建 BM25 关键字索引...")
+    bm25 = AdvancedBM25()
+    bm25.build_and_save(docs) # 直接把上面加载好的 docs 传进去！
     # 2. 召唤大模型
     logger.info(f"🧠 正在加载 BGE-M3 旗舰模型...")
     bge_m3 = BGEM3EmbeddingFunction(

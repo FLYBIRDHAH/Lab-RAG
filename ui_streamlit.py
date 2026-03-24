@@ -1,8 +1,5 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
-from src.retriever.advanced_bm25 import AdvancedBM25
-import __main__
-__main__.AdvancedBM25 = AdvancedBM25
 import time
 from pathlib import Path
 from typing import Any, Dict

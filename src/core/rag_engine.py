@@ -33,6 +33,7 @@ class RAGEngine:
         
         # 2. 初始化双路检索器
         self.bm25 = AdvancedBM25()
+        self.bm25.load()  # 必须显式调用 load()   b
         self.milvus = TeslaMilvusRetriever(top_k=10) # 扩大召回池
         
         # 3. 初始化重排序裁判
